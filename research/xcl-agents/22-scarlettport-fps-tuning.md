@@ -52,3 +52,25 @@ REA: nie dotyczy (pomiary wlasnego runtime'u; brak providera Ghidra dla tytulu).
 ## Stan celu
 - 10 fps = 100 ms/klatke. Najlepszy zestaw daje ~219 ms p50; GPU to 8-19 ms, reszta to kopie
   i przygotowanie. Bez zero-copy lub zmiany architektury kopii cel jest poza zasiegiem przelacznikow.
+
+## tune5 - `ZERO_COPY=1` na bazie tune4: neutralne
+- Szeroko 3000-6500: p50 208,7 ms (tune4 219,3), p90 326,6 (306,9), srednia 289,2 (273,1).
+- Sesja: p50 5 fps, p90 5, max 6. Zrzut o 305 s: cela z postaciami poprawna, bez artefaktow.
+- Wniosek: w granicach szumu; zero-copy jest WIP, nie ustawiac domyslnie.
+
+## tune6 - `BARRIER_MERGE=1; FENCE_PRECISE=1` na bazie tune4: nieporownywalne
+- Sesja: menu 30 fps do ~300 s, potem wejscie do swiata 1-3 fps (streaming) i zamkniecie.
+- 37 probek, p50 331 ms, p90 1147 - to okno ladowania, nie stan ustalony. Nie rozstrzyga.
+
+## Finalny preset (najlepszy zmierzony, tune4)
+`SCARLETT_REBAR=2; SCARLETT_HELPER_PRIORITY=1; SCARLETT_TEX_SPAN_PCT=10` + ustawienia z play-scarlett.
+- 5 fps p50 w swiecie, 219 ms p50 / 307 ms p90 (baseline 245 / 660).
+- Gotowy skrypt: D:\Gry\VItoriaBr-data\play-scarlett-best.ps1
+
+## Werdykt dla celu 10 fps
+- Przelaczniki daja plateau ~5 fps (208-219 ms p50). GPU to 8-19 ms; ~180-200 ms to kopie
+  i przygotowanie (71 MB do karty + 24 MB z powrotem na klatke).
+- 10 fps (100 ms) wymaga ~2x mniej pracy kopiujacej: zero-copy z prawdziwym placementem
+  (u nich WIP) albo zmiana architektury pamieci tytulu. To nie jest kwestia doboru SCARLETT_*.
+- Na tej karcie ich wlasny raport dla RTX 4060 Laptop to 5-7 fps (v0.5.1); nasz wynik 5 fps
+  jest zgodny z oczekiwaniem, a p90 poprawilismy o 54%.
